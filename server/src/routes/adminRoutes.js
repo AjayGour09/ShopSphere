@@ -8,17 +8,28 @@ import {
   getDashboardStats,
   getAllOrders,
   updateOrderStatus,
+  addProduct,
+  getAllProducts,
+  updateProduct,
+  deleteProduct,
 } from "../controllers/adminController.js";
 
 const router = express.Router();
 
-// Every admin route requires login and admin role
+// All routes require login and admin access
 router.use(protect, adminOnly);
 
+// Dashboard
 router.get("/dashboard", getDashboardStats);
 
+// Orders
 router.get("/orders", getAllOrders);
-
 router.patch("/orders/:id/status", updateOrderStatus);
+
+// Products
+router.post("/products", addProduct);
+router.get("/products", getAllProducts);
+router.put("/products/:id", updateProduct);
+router.delete("/products/:id", deleteProduct);
 
 export default router;

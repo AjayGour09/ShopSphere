@@ -27,8 +27,16 @@ function Login() {
     setError("");
 
     try {
-      await login(formData);
-      navigate("/");
+      const response = await login(formData);
+
+      const loggedInUser = response.data.user;
+
+      if (loggedInUser.role === "admin") {
+        navigate("/admin", { replace: true });
+      } else {
+        navigate("/", { replace: true });
+      }
+
     } catch (error) {
       setError(
         error.response?.data?.message ||

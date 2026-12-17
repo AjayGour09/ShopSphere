@@ -27,11 +27,15 @@ function Navbar() {
   return (
     <nav className="sticky top-0 z-50 bg-white shadow-sm">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4">
+
+        {/* LOGO */}
         <Link to="/" className="text-2xl font-extrabold">
           Shop<span className="text-orange-500">Sphere</span>
         </Link>
 
+        {/* NAVIGATION LINKS */}
         <div className="hidden items-center gap-6 md:flex">
+
           <NavLink to="/" end className={navClass}>
             Home
           </NavLink>
@@ -46,9 +50,19 @@ function Navbar() {
           >
             Categories
           </a>
+
+          {/* ADMIN DASHBOARD LINK */}
+          {user?.role === "admin" && (
+            <NavLink to="/admin" className={navClass}>
+              Admin Dashboard
+            </NavLink>
+          )}
+
         </div>
 
+        {/* RIGHT SIDE LINKS */}
         <div className="flex flex-wrap items-center gap-3">
+
           <Link
             to="/cart"
             className="font-semibold text-gray-800 hover:text-orange-500"
@@ -100,6 +114,7 @@ function Navbar() {
               </Link>
             </>
           )}
+
         </div>
       </div>
     </nav>

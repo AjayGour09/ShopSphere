@@ -1,14 +1,14 @@
 
 import User from "../models/User.js";
 import Order from "../models/Order.js";
+import Product from "../models/Product.js";
 
+// ===============================
 // DASHBOARD STATISTICS
+// ===============================
 export const getDashboardStats = async (req, res) => {
   try {
-    const totalUsers = await User.countDocuments({
-      role: "customer",
-    });
-
+    const totalUsers = await User.countDocuments({ role: "customer" });
     const totalOrders = await Order.countDocuments();
 
     const deliveredOrders = await Order.find({
@@ -35,8 +35,7 @@ export const getDashboardStats = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Dashboard Stats Error:", error.message);
-
+    console.error(error.message);
     return res.status(500).json({
       success: false,
       message: "Unable to load dashboard statistics.",
@@ -44,7 +43,9 @@ export const getDashboardStats = async (req, res) => {
   }
 };
 
+// ===============================
 // GET ALL ORDERS
+// ===============================
 export const getAllOrders = async (req, res) => {
   try {
     const orders = await Order.find()
@@ -57,8 +58,7 @@ export const getAllOrders = async (req, res) => {
       data: orders,
     });
   } catch (error) {
-    console.error("Get All Orders Error:", error.message);
-
+    console.error(error.message);
     return res.status(500).json({
       success: false,
       message: "Unable to fetch orders.",
@@ -66,7 +66,9 @@ export const getAllOrders = async (req, res) => {
   }
 };
 
+// ===============================
 // UPDATE ORDER STATUS
+// ===============================
 export const updateOrderStatus = async (req, res) => {
   try {
     const { orderStatus } = req.body;
@@ -110,11 +112,152 @@ export const updateOrderStatus = async (req, res) => {
       data: order,
     });
   } catch (error) {
-    console.error("Update Order Status Error:", error.message);
-
+    console.error(error.message);
     return res.status(500).json({
       success: false,
       message: "Unable to update order status.",
+    });
+  }
+};
+
+// ===============================
+// ADD NEW PRODUCT
+// ===============================
+export const addProduct = async (req, res) => {
+  try {
+    const {
+      name,
+      description,
+      price,
+      category,
+      image,
+      brand,
+      stock,
+      sizes,
+    } = req.body;
+
+    if (
+      !name ||
+      !description ||
+      price === undefined ||
+      !category ||
+      !image
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide all required product details.",
+      });
+    }
+
+    const product = await Product.create({
+      name,
+      description,
+      price,
+      category,
+      image,
+      brand,
+      stock,
+      sizes,
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "Product added successfully.",
+      data: product,
+    });
+  } catch (error) {
+    console.error(error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to add product.",
+    });
+  }
+};
+
+// ===============================
+// GET ALL PRODUCTS (ADMIN)
+// ===============================
+export const getAllProducts = async (req, res) => {
+  try {
+    const products = await Product.find().sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      count: products.length,
+      data: products,
+    });
+  } catch (error) {
+    console.error(error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to fetch products.",
+    });
+  }
+};
+
+// ===============================
+// UPDATE PRODUCT
+// ===============================
+export const updateProduct = async (req, res) => {
+  try {
+    const product = await Product.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      {
+        new: true,
+        runValidators: true,
+      }
+    );
+
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: "Product not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Product updated successfully.",
+      data: product,
+    });
+  } catch (error) {
+    console.error(error.message);
+    return res.status(400).json({
+      success: false,
+      message: "Unable to update product.",
+    });
+  }
+};
+
+// ===============================
+// DELETE PRODUCT
+// ===============================
+export const deleteProduct = async (req, res) => {
+  try {
+    const product = await Product.findByIdAndUpdate(
+      req.params.id,
+      { isActive: false },
+      { new: true }
+    );
+
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: "Product not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Product deleted successfully.",
+      data: product,
+    });
+  } catch (error) {
+    console.error(error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to delete product.",
     });
   }
 };

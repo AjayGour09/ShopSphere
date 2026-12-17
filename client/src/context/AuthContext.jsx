@@ -27,15 +27,13 @@ export const AuthProvider = ({ children }) => {
 
   const sessionChecked = useRef(false);
 
-  // AUTO LOGIN + TOKEN REFRESH HANDLERS
+  // AUTO LOGIN + TOKEN REFRESH
   useEffect(() => {
-    // API se naya token milne par React state update
     setApiAuthHandlers({
       onTokenRefreshed: (newToken) => {
         setAccessToken(newToken);
       },
 
-      // Refresh token expire hone par logout
       onSessionExpired: () => {
         setUser(null);
         setAccessToken(null);
@@ -54,10 +52,12 @@ export const AuthProvider = ({ children }) => {
         setUser(response.data.user);
         setAccessToken(response.data.accessToken);
         setApiAccessToken(response.data.accessToken);
+
       } catch (error) {
         setUser(null);
         setAccessToken(null);
         setApiAccessToken(null);
+
       } finally {
         setLoading(false);
       }
@@ -78,6 +78,7 @@ export const AuthProvider = ({ children }) => {
       setApiAccessToken(response.data.accessToken);
 
       return response;
+
     } finally {
       setLoading(false);
     }
@@ -87,6 +88,7 @@ export const AuthProvider = ({ children }) => {
   const logout = async () => {
     try {
       await logoutUser();
+
     } finally {
       setUser(null);
       setAccessToken(null);
@@ -113,3 +115,5 @@ export const AuthProvider = ({ children }) => {
 export const useAuth = () => {
   return useContext(AuthContext);
 };
+
+export default AuthContext;

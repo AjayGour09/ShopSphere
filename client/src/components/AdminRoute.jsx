@@ -16,14 +16,17 @@ function AdminRoute() {
     );
   }
 
+  // User login nahi hai
   if (!user) {
     return <Navigate to="/login" replace />;
   }
 
+  // User admin nahi hai
   if (user.role !== "admin") {
     return <Navigate to="/" replace />;
   }
 
+  // Sirf admin ko access milega
   return <Outlet />;
 }
 
