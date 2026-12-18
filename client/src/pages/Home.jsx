@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import men from "../assets/men1.webp";
@@ -9,7 +9,7 @@ import watch from "../assets/watch1.webp";
 import bag from "../assets/bag1.webp";
 import kids from "../assets/kids.webp";
 
-import products from "../data/products";
+import api from "../services/api";
 import ProductCard from "../components/ProductCard";
 
 const categories = [
@@ -22,6 +22,31 @@ const categories = [
 ];
 
 function Home() {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchFeaturedProducts = async () => {
+      try {
+        const response = await api.get("/products", {
+          params: {
+            page: 1,
+            limit: 4,
+            sort: "newest",
+          },
+        });
+
+        setProducts(response.data.data || []);
+      } catch (error) {
+        console.error("Featured products error:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchFeaturedProducts();
+  }, []);
+
   return (
     <div className="bg-gray-50">
 
@@ -94,11 +119,24 @@ function Home() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {products.slice(0, 4).map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        {loading ? (
+          <p className="py-10 text-center text-gray-500">
+            Loading products...
+          </p>
+        ) : products.length > 0 ? (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {products.map((product) => (
+              <ProductCard
+                key={product._id}
+                product={product}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="py-10 text-center text-gray-500">
+            No products available.
+          </p>
+        )}
       </section>
 
     </div>
