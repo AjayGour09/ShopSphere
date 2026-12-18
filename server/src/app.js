@@ -9,8 +9,10 @@ import morgan from "morgan";
 import authRoutes from "./routes/authRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
+import productRoutes from "./routes/productRoutes.js";
 
 const app = express();
+
 app.use(helmet());
 
 app.use(
@@ -37,8 +39,17 @@ app.get("/api/v1/health", (req, res) => {
     message: "ShopSphere API is running",
   });
 });
-app.use("/api/v1/admin", adminRoutes);
+
+// Public Routes
+app.use("/api/v1/products", productRoutes);
+
+// Authentication Routes
 app.use("/api/v1/auth", authRoutes);
+
+// Customer Order Routes
 app.use("/api/v1/orders", orderRoutes);
+
+// Admin Routes
+app.use("/api/v1/admin", adminRoutes);
 
 export default app;

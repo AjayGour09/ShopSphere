@@ -14,9 +14,13 @@ import {
   deleteProduct,
 } from "../controllers/adminController.js";
 
+import {
+  importProducts,
+} from "../controllers/productImportController.js";
+
 const router = express.Router();
 
-// All routes require login and admin access
+// Admin Authentication
 router.use(protect, adminOnly);
 
 // Dashboard
@@ -26,7 +30,10 @@ router.get("/dashboard", getDashboardStats);
 router.get("/orders", getAllOrders);
 router.patch("/orders/:id/status", updateOrderStatus);
 
-// Products
+// Bulk Product Import
+router.post("/products/import", importProducts);
+
+// Product Management
 router.post("/products", addProduct);
 router.get("/products", getAllProducts);
 router.put("/products/:id", updateProduct);
