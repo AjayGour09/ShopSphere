@@ -11,7 +11,7 @@ const api = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
-});
+}); 
 
 // Current access token
 let accessToken = null;

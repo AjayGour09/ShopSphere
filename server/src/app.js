@@ -24,7 +24,7 @@ const __dirname = path.dirname(__filename);
 // Frontend build path
 const clientDistPath = path.resolve(
   __dirname,
-  "../../client/dist"
+  "../public"
 );
 
 const indexPath = path.join(clientDistPath, "index.html");
