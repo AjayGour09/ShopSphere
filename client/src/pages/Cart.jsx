@@ -3,28 +3,29 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 
-function Cart() {
+const Cart = () => {
   const {
     cart,
     removeFromCart,
     updateQuantity,
+    totalItems,
     totalPrice,
   } = useCart();
 
   if (cart.length === 0) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center px-5 text-center">
-        <h1 className="text-3xl font-bold text-gray-900">
+      <div className="min-h-[70vh] flex flex-col items-center justify-center px-4">
+        <h2 className="text-3xl font-bold mb-3">
           Your Cart is Empty
-        </h1>
+        </h2>
 
-        <p className="mt-3 text-gray-500">
-          Add some products to your cart.
+        <p className="text-gray-500 mb-6">
+          Looks like you haven't added anything to your cart.
         </p>
 
         <Link
           to="/products"
-          className="mt-6 rounded-lg bg-orange-500 px-7 py-3 font-semibold text-white hover:bg-orange-600"
+          className="bg-black text-white px-6 py-3 rounded-md hover:bg-gray-800"
         >
           Continue Shopping
         </Link>
@@ -33,130 +34,156 @@ function Cart() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 px-5 py-12">
-      <div className="mx-auto max-w-6xl">
+    <div className="max-w-7xl mx-auto px-4 py-10">
+      <h1 className="text-3xl font-bold mb-8">
+        Shopping Cart ({totalItems} Items)
+      </h1>
 
-        <h1 className="mb-8 text-3xl font-extrabold">
-          Shopping Cart
-        </h1>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
-        <div className="grid gap-8 lg:grid-cols-3">
-
-          {/* Cart Items */}
-          <div className="space-y-5 lg:col-span-2">
-            {cart.map((item) => (
-              <div
-                key={`${item.id}-${item.size}`}
-                className="flex flex-col gap-5 rounded-xl bg-white p-5 shadow-sm sm:flex-row"
-              >
+        {/* Cart Products */}
+        <div className="lg:col-span-2 space-y-5">
+          {cart.map((item) => (
+            <div
+              key={`${item.id}-${item.size}-${item.color || ""}`}
+              className="flex flex-col sm:flex-row gap-5 border rounded-lg p-4"
+            >
+              {/* Product Image */}
+              <Link to={`/product/${item.id}`}>
                 <img
                   src={item.image}
                   alt={item.name}
-                  className="h-36 w-full rounded-lg object-cover sm:w-32"
+                  className="w-full sm:w-36 h-40 object-cover rounded-md"
                 />
+              </Link>
 
-                <div className="flex-1">
-                  <h2 className="text-lg font-bold">
+              {/* Product Details */}
+              <div className="flex-1">
+                <Link to={`/product/${item.id}`}>
+                  <h2 className="text-lg font-semibold hover:text-gray-600">
                     {item.name}
                   </h2>
+                </Link>
 
-                  <p className="mt-1 text-sm text-gray-500">
-                    Category: {item.category}
+                <p className="text-gray-500 text-sm mt-1">
+                  {item.category}
+                </p>
+
+                {item.size && (
+                  <p className="text-sm mt-2">
+                    Size: <span className="font-medium">{item.size}</span>
                   </p>
+                )}
 
-                  <p className="mt-1 text-sm text-gray-500">
-                    Size: {item.size}
+                {item.color && (
+                  <p className="text-sm mt-1">
+                    Color: <span className="font-medium">{item.color}</span>
                   </p>
+                )}
 
-                  <p className="mt-2 font-bold text-orange-500">
-                    ₹{item.price}
-                  </p>
+                <p className="font-semibold mt-3">
+                  ₹{Number(item.price).toLocaleString("en-IN")}
+                </p>
 
-                  <div className="mt-4 flex flex-wrap items-center gap-4">
-                    <div className="flex items-center rounded-lg border">
-                      <button
-                        onClick={() =>
-                          updateQuantity(item.id, item.size, -1)
-                        }
-                        className="px-3 py-1 text-lg"
-                      >
-                        −
-                      </button>
+                {/* Quantity Controls */}
+                <div className="flex items-center gap-3 mt-4">
+                  <button
+                    onClick={() =>
+                      updateQuantity(item.id, item.size, -1, item.color)
+                    }
+                    disabled={item.quantity <= 1}
+                    className="border px-3 py-1 rounded disabled:opacity-40"
+                  >
+                    -
+                  </button>
 
-                      <span className="px-3">
-                        {item.quantity}
-                      </span>
+                  <span className="font-medium">
+                    {item.quantity}
+                  </span>
 
-                      <button
-                        onClick={() =>
-                          updateQuantity(item.id, item.size, 1)
-                        }
-                        className="px-3 py-1 text-lg"
-                      >
-                        +
-                      </button>
-                    </div>
-
-                    <button
-                      onClick={() =>
-                        removeFromCart(item.id, item.size)
-                      }
-                      className="text-sm font-semibold text-red-500 hover:underline"
-                    >
-                      Remove
-                    </button>
-                  </div>
+                  <button
+                    onClick={() =>
+                      updateQuantity(item.id, item.size, 1, item.color)
+                    }
+                    disabled={item.quantity >= (Number(item.stock) || Infinity)}
+                    className="border px-3 py-1 rounded disabled:opacity-40"
+                  >
+                    +
+                  </button>
                 </div>
 
-                <div className="font-bold">
-                  ₹{item.price * item.quantity}
-                </div>
+                {/* Remove Button */}
+                <button
+                  onClick={() =>
+                    removeFromCart(item.id, item.size, item.color)
+                  }
+                  className="text-red-600 text-sm mt-4 hover:underline"
+                >
+                  Remove
+                </button>
               </div>
-            ))}
+
+              {/* Item Total */}
+              <div className="sm:text-right">
+                <p className="font-bold">
+                  ₹{(
+                    Number(item.price) * item.quantity
+                  ).toLocaleString("en-IN")}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Order Summary */}
+        <div className="border rounded-lg p-6 h-fit">
+          <h2 className="text-xl font-bold mb-5">
+            Order Summary
+          </h2>
+
+          <div className="flex justify-between mb-4">
+            <span>Items</span>
+            <span>{totalItems}</span>
           </div>
 
-          {/* Summary */}
-          <div className="h-fit rounded-xl bg-white p-6 shadow-sm">
-            <h2 className="mb-6 text-xl font-bold">
-              Order Summary
-            </h2>
-
-            <div className="flex justify-between py-3 text-gray-600">
-              <span>Subtotal</span>
-              <span>₹{totalPrice}</span>
-            </div>
-
-            <div className="flex justify-between py-3 text-gray-600">
-              <span>Delivery</span>
-              <span className="text-green-600">Free</span>
-            </div>
-
-            <div className="my-3 border-t" />
-
-            <div className="flex justify-between text-lg font-bold">
-              <span>Total</span>
-              <span>₹{totalPrice}</span>
-            </div>
-
-            <Link
-              to="/checkout"
-              className="mt-6 block rounded-lg bg-orange-500 py-3 text-center font-semibold text-white hover:bg-orange-600"
-            >
-              Proceed to Checkout
-            </Link>
-
-            <Link
-              to="/products"
-              className="mt-4 block text-center text-sm text-gray-600 hover:text-orange-500"
-            >
-              Continue Shopping
-            </Link>
+          <div className="flex justify-between mb-4">
+            <span>Subtotal</span>
+            <span>
+              ₹{totalPrice.toLocaleString("en-IN")}
+            </span>
           </div>
 
+          <div className="flex justify-between mb-4">
+            <span>Shipping</span>
+            <span className="text-green-600">Free</span>
+          </div>
+
+          <hr className="my-5" />
+
+          <div className="flex justify-between text-lg font-bold">
+            <span>Total</span>
+            <span>
+              ₹{totalPrice.toLocaleString("en-IN")}
+            </span>
+          </div>
+
+          <Link
+            to="/checkout"
+            className="block text-center bg-black text-white py-3 rounded-md mt-6 hover:bg-gray-800"
+          >
+            Proceed to Checkout
+          </Link>
+
+          <Link
+            to="/products"
+            className="block text-center text-sm mt-4 hover:underline"
+          >
+            Continue Shopping
+          </Link>
         </div>
       </div>
     </div>
   );
-}
+};
 
 export default Cart;

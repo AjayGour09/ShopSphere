@@ -25,6 +25,10 @@ const orderItemSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    color: {
+      type: String,
+      default: "",
+    },
     image: {
       type: String,
       default: "",

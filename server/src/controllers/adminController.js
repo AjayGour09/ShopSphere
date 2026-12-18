@@ -35,7 +35,8 @@ export const getDashboardStats = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error(error.message);
+    console.error("Dashboard statistics error:", error);
+
     return res.status(500).json({
       success: false,
       message: "Unable to load dashboard statistics.",
@@ -58,7 +59,8 @@ export const getAllOrders = async (req, res) => {
       data: orders,
     });
   } catch (error) {
-    console.error(error.message);
+    console.error("Get orders error:", error);
+
     return res.status(500).json({
       success: false,
       message: "Unable to fetch orders.",
@@ -112,7 +114,8 @@ export const updateOrderStatus = async (req, res) => {
       data: order,
     });
   } catch (error) {
-    console.error(error.message);
+    console.error("Update order status error:", error);
+
     return res.status(500).json({
       success: false,
       message: "Unable to update order status.",
@@ -166,7 +169,8 @@ export const addProduct = async (req, res) => {
       data: product,
     });
   } catch (error) {
-    console.error(error.message);
+    console.error("Add product error:", error);
+
     return res.status(500).json({
       success: false,
       message: "Unable to add product.",
@@ -176,18 +180,42 @@ export const addProduct = async (req, res) => {
 
 // ===============================
 // GET ALL PRODUCTS (ADMIN)
+// WITH PAGINATION
 // ===============================
 export const getAllProducts = async (req, res) => {
   try {
-    const products = await Product.find().sort({ createdAt: -1 });
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+
+    const limit = Math.min(
+      100,
+      Math.max(1, parseInt(req.query.limit) || 50)
+    );
+
+    const skip = (page - 1) * limit;
+
+    const [products, totalProducts] = await Promise.all([
+      Product.find()
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+
+      Product.countDocuments(),
+    ]);
 
     return res.status(200).json({
       success: true,
       count: products.length,
       data: products,
+      pagination: {
+        currentPage: page,
+        totalPages: Math.ceil(totalProducts / limit),
+        totalProducts,
+      },
     });
   } catch (error) {
-    console.error(error.message);
+    console.error("Admin products error:", error);
+
     return res.status(500).json({
       success: false,
       message: "Unable to fetch products.",
@@ -222,7 +250,8 @@ export const updateProduct = async (req, res) => {
       data: product,
     });
   } catch (error) {
-    console.error(error.message);
+    console.error("Update product error:", error);
+
     return res.status(400).json({
       success: false,
       message: "Unable to update product.",
@@ -231,7 +260,7 @@ export const updateProduct = async (req, res) => {
 };
 
 // ===============================
-// DELETE PRODUCT
+// DELETE PRODUCT (SOFT DELETE)
 // ===============================
 export const deleteProduct = async (req, res) => {
   try {
@@ -254,7 +283,8 @@ export const deleteProduct = async (req, res) => {
       data: product,
     });
   } catch (error) {
-    console.error(error.message);
+    console.error("Delete product error:", error);
+
     return res.status(500).json({
       success: false,
       message: "Unable to delete product.",

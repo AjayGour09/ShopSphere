@@ -5,6 +5,14 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import api from "../services/api";
 import { useCart } from "../context/CartContext";
 
+const sizeExtraPrices = {
+  S: 0,
+  M: 50,
+  L: 100,
+  XL: 150,
+  XXL: 200,
+};
+
 function ProductDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -31,12 +39,11 @@ function ProductDetails() {
         setProduct(data);
         setSelectedSize(data.sizes?.[0] || "");
         setSelectedColor(data.colors?.[0] || "");
-        setSelectedImage(
-          data.image || data.images?.[0] || ""
-        );
+        setSelectedImage(data.image || data.images?.[0] || "");
         setQuantity(1);
       } catch (error) {
         console.error("Product Details Error:", error);
+
         setError(
           error.response?.data?.message || "Product not found."
         );
@@ -64,7 +71,11 @@ function ProductDetails() {
         <h2 className="text-2xl font-bold">
           {error || "Product Not Found"}
         </h2>
-        <Link to="/products" className="mt-4 inline-block text-orange-500">
+
+        <Link
+          to="/products"
+          className="mt-4 inline-block text-orange-500"
+        >
           Go to Products
         </Link>
       </div>
@@ -79,10 +90,22 @@ function ProductDetails() {
 
   const hasSizes = product.sizes?.length > 0;
   const hasColors = product.colors?.length > 0;
+
+  // Dynamic price according to selected size
+  const sizeExtra = sizeExtraPrices[selectedSize] || 0;
+
+  const selectedPrice = Number(product.price || 0) + sizeExtra;
+
+  const selectedOldPrice = product.oldPrice
+    ? Number(product.oldPrice) + sizeExtra
+    : 0;
+
   const discount =
-    product.oldPrice > product.price
+    selectedOldPrice > selectedPrice
       ? Math.round(
-          ((product.oldPrice - product.price) / product.oldPrice) * 100
+          ((selectedOldPrice - selectedPrice) /
+            selectedOldPrice) *
+            100
         )
       : 0;
 
@@ -105,6 +128,8 @@ function ProductDetails() {
     addToCart({
       ...product,
       id: product._id,
+      price: selectedPrice,
+      oldPrice: selectedOldPrice,
       size: selectedSize,
       color: selectedColor,
       quantity,
@@ -117,14 +142,23 @@ function ProductDetails() {
     <div className="min-h-screen bg-gray-50 px-4 py-10 md:px-8">
       <div className="mx-auto max-w-7xl">
 
+        {/* Breadcrumb */}
         <div className="mb-6 text-sm text-gray-500">
-          <Link to="/" className="hover:text-orange-500">Home</Link>
+          <Link to="/" className="hover:text-orange-500">
+            Home
+          </Link>
+
           {" / "}
+
           <Link to="/products" className="hover:text-orange-500">
             Products
           </Link>
+
           {" / "}
-          <span className="text-gray-800">{product.name}</span>
+
+          <span className="text-gray-800">
+            {product.name}
+          </span>
         </div>
 
         <div className="grid gap-10 rounded-2xl bg-white p-5 shadow-sm md:grid-cols-2 md:p-8">
@@ -139,7 +173,9 @@ function ProductDetails() {
                   className="h-full w-full object-contain"
                 />
               ) : (
-                <p className="text-gray-400">No image available</p>
+                <p className="text-gray-400">
+                  No image available
+                </p>
               )}
             </div>
 
@@ -179,7 +215,10 @@ function ProductDetails() {
 
             {product.brand && (
               <p className="mt-2 text-gray-500">
-                Brand: <span className="font-semibold text-gray-800">{product.brand}</span>
+                Brand:{" "}
+                <span className="font-semibold text-gray-800">
+                  {product.brand}
+                </span>
               </p>
             )}
 
@@ -188,21 +227,22 @@ function ProductDetails() {
               <span className="rounded-md bg-green-600 px-3 py-1 text-sm font-semibold text-white">
                 ★ {Number(product.rating || 0).toFixed(1)}
               </span>
+
               <span className="text-sm text-gray-500">
                 ({product.numReviews || 0} reviews)
               </span>
             </div>
 
-            {/* Price */}
+            {/* Dynamic Price */}
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <span className="text-3xl font-bold text-gray-900">
-                ₹{product.price?.toLocaleString("en-IN")}
+                ₹{selectedPrice.toLocaleString("en-IN")}
               </span>
 
-              {product.oldPrice > product.price && (
+              {selectedOldPrice > selectedPrice && (
                 <>
                   <span className="text-xl text-gray-400 line-through">
-                    ₹{product.oldPrice.toLocaleString("en-IN")}
+                    ₹{selectedOldPrice.toLocaleString("en-IN")}
                   </span>
 
                   <span className="font-semibold text-green-600">
@@ -217,18 +257,24 @@ function ProductDetails() {
             </p>
 
             {/* Stock */}
-            <p className={`mt-5 font-semibold ${
-              product.stock > 0 ? "text-green-600" : "text-red-500"
-            }`}>
+            <p
+              className={`mt-5 font-semibold ${
+                product.stock > 0
+                  ? "text-green-600"
+                  : "text-red-500"
+              }`}
+            >
               {product.stock > 0
                 ? `${product.stock} items available`
                 : "Out of Stock"}
             </p>
 
-            {/* Size */}
+            {/* Size Selection */}
             {hasSizes && (
               <div className="mt-6">
-                <h3 className="mb-3 font-bold">Select Size</h3>
+                <h3 className="mb-3 font-bold">
+                  Select Size
+                </h3>
 
                 <div className="flex flex-wrap gap-3">
                   {product.sizes.map((size) => (
@@ -248,10 +294,12 @@ function ProductDetails() {
               </div>
             )}
 
-            {/* Color */}
+            {/* Color Selection */}
             {hasColors && (
               <div className="mt-6">
-                <h3 className="mb-3 font-bold">Select Color</h3>
+                <h3 className="mb-3 font-bold">
+                  Select Color
+                </h3>
 
                 <div className="flex flex-wrap gap-3">
                   {product.colors.map((color) => (
@@ -273,18 +321,24 @@ function ProductDetails() {
 
             {/* Quantity */}
             <div className="mt-6">
-              <h3 className="mb-3 font-bold">Quantity</h3>
+              <h3 className="mb-3 font-bold">
+                Quantity
+              </h3>
 
               <div className="flex w-fit items-center rounded-lg border">
                 <button
                   disabled={quantity <= 1}
-                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  onClick={() =>
+                    setQuantity((q) => Math.max(1, q - 1))
+                  }
                   className="px-4 py-2 text-xl disabled:opacity-40"
                 >
                   −
                 </button>
 
-                <span className="px-5 font-semibold">{quantity}</span>
+                <span className="px-5 font-semibold">
+                  {quantity}
+                </span>
 
                 <button
                   disabled={quantity >= product.stock}
@@ -296,7 +350,7 @@ function ProductDetails() {
               </div>
             </div>
 
-            {/* Buttons */}
+            {/* Purchase Buttons */}
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <button
                 onClick={() => handlePurchase("/cart")}
@@ -315,6 +369,7 @@ function ProductDetails() {
               </button>
             </div>
 
+            {/* Benefits */}
             <div className="mt-6 space-y-2 border-t pt-5 text-sm text-gray-500">
               <p>✓ Secure shopping experience</p>
               <p>✓ Product quality information</p>

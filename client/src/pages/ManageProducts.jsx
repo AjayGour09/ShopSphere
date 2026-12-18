@@ -13,18 +13,49 @@ function ManageProducts() {
   const [editingProduct, setEditingProduct] = useState(null);
   const [saving, setSaving] = useState(false);
 
+  // PAGINATION
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalProducts, setTotalProducts] = useState(0);
+
+  const limit = 50;
+
   // FETCH PRODUCTS
-  const fetchProducts = async () => {
+  const fetchProducts = async (page = currentPage) => {
     try {
       setLoading(true);
       setError("");
 
-      const response = await api.get("/admin/products");
+      const response = await api.get(
+        `/admin/products?page=${page}&limit=${limit}`
+      );
 
-      setProducts(response.data.data || []);
+      const productData = response.data?.data;
+
+      if (!Array.isArray(productData)) {
+        throw new Error("Invalid products response.");
+      }
+
+      setProducts(productData);
+
+      setCurrentPage(
+        response.data.pagination?.currentPage || page
+      );
+
+      setTotalPages(
+        response.data.pagination?.totalPages || 1
+      );
+
+      setTotalProducts(
+        response.data.pagination?.totalProducts ?? productData.length
+      );
     } catch (err) {
+      console.error("Fetch products error:", err);
+
       setError(
-        err.response?.data?.message || "Products load nahi ho paaye."
+        err.response?.data?.message ||
+          err.message ||
+          "Products load nahi ho paaye."
       );
     } finally {
       setLoading(false);
@@ -32,13 +63,17 @@ function ManageProducts() {
   };
 
   useEffect(() => {
-    fetchProducts();
-  }, []);
+    fetchProducts(currentPage);
+  }, [currentPage]);
 
   // GET UNIQUE CATEGORIES
   const categories = [
     "All",
-    ...new Set(products.map((product) => product.category)),
+    ...new Set(
+      products
+        .map((product) => product.category)
+        .filter(Boolean)
+    ),
   ];
 
   // FILTER PRODUCTS
@@ -100,7 +135,8 @@ function ManageProducts() {
       setSuccess("Product successfully updated!");
     } catch (err) {
       setError(
-        err.response?.data?.message || "Product update nahi ho paaya."
+        err.response?.data?.message ||
+          "Product update nahi ho paaya."
       );
     } finally {
       setSaving(false);
@@ -125,12 +161,31 @@ function ManageProducts() {
         previous.filter((product) => product._id !== id)
       );
 
+      setTotalProducts((previous) => Math.max(0, previous - 1));
+
       setSuccess("Product successfully deleted!");
+
+      // Agar current page empty ho gaya, previous page par jao
+      if (products.length === 1 && currentPage > 1) {
+        setCurrentPage((previous) => previous - 1);
+      } else {
+        fetchProducts(currentPage);
+      }
     } catch (err) {
       setError(
-        err.response?.data?.message || "Product delete nahi ho paaya."
+        err.response?.data?.message ||
+          "Product delete nahi ho paaya."
       );
     }
+  };
+
+  // PAGE CHANGE
+  const handlePageChange = (page) => {
+    if (page < 1 || page > totalPages || page === currentPage) {
+      return;
+    }
+
+    setCurrentPage(page);
   };
 
   return (
@@ -180,10 +235,17 @@ function ManageProducts() {
 
         {/* PRODUCT COUNT */}
         <div className="mb-6 rounded-xl bg-white p-5 shadow-sm">
-          <p className="text-sm text-gray-500">Total Products</p>
+          <p className="text-sm text-gray-500">
+            Total Products
+          </p>
+
           <h2 className="mt-1 text-3xl font-bold text-orange-500">
-            {products.length}
+            {totalProducts}
           </h2>
+
+          <p className="mt-1 text-sm text-gray-500">
+            Page {currentPage} of {totalPages}
+          </p>
         </div>
 
         {/* CATEGORY FILTER */}
@@ -205,7 +267,7 @@ function ManageProducts() {
           </select>
 
           <p className="mt-2 text-sm text-gray-500">
-            Showing {filteredProducts.length} products
+            Showing {filteredProducts.length} products on this page
           </p>
         </div>
 
@@ -217,7 +279,9 @@ function ManageProducts() {
             </div>
           ) : filteredProducts.length === 0 ? (
             <div className="p-10 text-center text-gray-500">
-              No products found in this category.
+              {products.length === 0
+                ? "No products available."
+                : "No products found in this category on this page."}
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -235,7 +299,6 @@ function ManageProducts() {
                 <tbody className="divide-y divide-gray-100">
                   {filteredProducts.map((product) => (
                     <tr key={product._id} className="hover:bg-gray-50">
-
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-4">
                           <img
@@ -251,6 +314,7 @@ function ManageProducts() {
                             <p className="font-semibold text-gray-800">
                               {product.name}
                             </p>
+
                             <p className="text-sm text-gray-500">
                               {product.brand}
                             </p>
@@ -302,7 +366,6 @@ function ManageProducts() {
                           </button>
                         </div>
                       </td>
-
                     </tr>
                   ))}
                 </tbody>
@@ -310,6 +373,37 @@ function ManageProducts() {
             </div>
           )}
         </div>
+
+        {/* PAGINATION */}
+        {!loading && totalPages > 1 && (
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-white p-5 shadow-sm">
+            <p className="text-sm text-gray-600">
+              Page {currentPage} of {totalPages} · {totalProducts} total products
+            </p>
+
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => handlePageChange(currentPage - 1)}
+                disabled={currentPage === 1}
+                className="rounded-lg border border-gray-300 px-5 py-2 font-semibold text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Previous
+              </button>
+
+              <span className="font-semibold text-orange-500">
+                {currentPage}
+              </span>
+
+              <button
+                onClick={() => handlePageChange(currentPage + 1)}
+                disabled={currentPage === totalPages}
+                className="rounded-lg bg-orange-500 px-5 py-2 font-semibold text-white hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* EDIT PRODUCT MODAL */}
@@ -336,6 +430,7 @@ function ManageProducts() {
                 <label className="mb-1 block font-medium text-gray-700">
                   Product Name
                 </label>
+
                 <input
                   type="text"
                   name="name"
@@ -350,6 +445,7 @@ function ManageProducts() {
                 <label className="mb-1 block font-medium text-gray-700">
                   Description
                 </label>
+
                 <textarea
                   name="description"
                   value={editingProduct.description || ""}
@@ -365,6 +461,7 @@ function ManageProducts() {
                   <label className="mb-1 block font-medium text-gray-700">
                     Price
                   </label>
+
                   <input
                     type="number"
                     name="price"
@@ -380,6 +477,7 @@ function ManageProducts() {
                   <label className="mb-1 block font-medium text-gray-700">
                     Stock
                   </label>
+
                   <input
                     type="number"
                     name="stock"
@@ -397,6 +495,7 @@ function ManageProducts() {
                   <label className="mb-1 block font-medium text-gray-700">
                     Category
                   </label>
+
                   <input
                     type="text"
                     name="category"
@@ -411,6 +510,7 @@ function ManageProducts() {
                   <label className="mb-1 block font-medium text-gray-700">
                     Brand
                   </label>
+
                   <input
                     type="text"
                     name="brand"
@@ -425,6 +525,7 @@ function ManageProducts() {
                 <label className="mb-1 block font-medium text-gray-700">
                   Image URL
                 </label>
+
                 <input
                   type="text"
                   name="image"
@@ -439,6 +540,7 @@ function ManageProducts() {
                 <label className="mb-1 block font-medium text-gray-700">
                   Sizes
                 </label>
+
                 <input
                   type="text"
                   name="sizes"
