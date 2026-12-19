@@ -15,6 +15,7 @@ function Register() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleChange = (e) => {
     setFormData({
@@ -33,7 +34,7 @@ function Register() {
     try {
       const response = await registerUser(formData);
 
-      setSuccess(response.message);
+      setSuccess(response.message || "Account created successfully!");
 
       setTimeout(() => {
         navigate("/login");
@@ -42,7 +43,7 @@ function Register() {
     } catch (error) {
       setError(
         error.response?.data?.message ||
-        "Registration failed. Please try again."
+          "Registration failed. Please try again."
       );
     } finally {
       setLoading(false);
@@ -50,98 +51,155 @@ function Register() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-100 px-4 py-10">
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
+    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-8 sm:px-6 sm:py-12">
 
-        <h1 className="mb-2 text-center text-3xl font-bold">
-          Create Account
-        </h1>
+      <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-xl">
 
-        <p className="mb-8 text-center text-gray-500">
-          Join ShopSphere today!
-        </p>
+        {/* Header */}
+        <div className="bg-gradient-to-r from-orange-500 to-orange-600 px-6 py-8 text-center sm:px-8">
 
-        {error && (
-          <p className="mb-4 rounded-lg bg-red-100 p-3 text-sm text-red-600">
-            {error}
+          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-white/20 text-3xl">
+            🛍️
+          </div>
+
+          <h1 className="text-2xl font-bold text-white sm:text-3xl">
+            Create Account
+          </h1>
+
+          <p className="mt-2 text-sm text-orange-50 sm:text-base">
+            Join ShopSphere today!
           </p>
-        )}
 
-        {success && (
-          <p className="mb-4 rounded-lg bg-green-100 p-3 text-sm text-green-600">
-            {success}
-          </p>
-        )}
+        </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        {/* Form Section */}
+        <div className="p-5 sm:p-8">
 
-          <div>
-            <label className="mb-2 block font-medium">
-              Full Name
-            </label>
+          {/* Error Message */}
+          {error && (
+            <div className="mb-5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+              {error}
+            </div>
+          )}
 
-            <input
-              type="text"
-              name="name"
-              value={formData.name}
-              onChange={handleChange}
-              placeholder="Enter your name"
-              minLength={2}
-              required
-              className="w-full rounded-lg border px-4 py-3 outline-none focus:ring-2 focus:ring-orange-500"
-            />
+          {/* Success Message */}
+          {success && (
+            <div className="mb-5 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-600">
+              {success}
+              <p className="mt-1 text-xs">
+                Redirecting to login page...
+              </p>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-5">
+
+            {/* Full Name */}
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-gray-700">
+                Full Name
+              </label>
+
+              <input
+                type="text"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                placeholder="Enter your full name"
+                minLength={2}
+                autoComplete="name"
+                required
+                className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-100 sm:text-base"
+              />
+            </div>
+
+            {/* Email */}
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-gray-700">
+                Email Address
+              </label>
+
+              <input
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                placeholder="Enter your email"
+                autoComplete="email"
+                required
+                className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-100 sm:text-base"
+              />
+            </div>
+
+            {/* Password */}
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-gray-700">
+                Password
+              </label>
+
+              <div className="relative">
+
+                <input
+                  type={showPassword ? "text" : "password"}
+                  name="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  placeholder="Minimum 8 characters"
+                  minLength={8}
+                  autoComplete="new-password"
+                  required
+                  className="w-full rounded-lg border border-gray-300 px-4 py-3 pr-20 text-sm outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-100 sm:text-base"
+                />
+
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-orange-500 hover:text-orange-600 sm:text-sm"
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+
+              </div>
+
+              <p className="mt-2 text-xs text-gray-400">
+                Password must contain at least 8 characters.
+              </p>
+            </div>
+
+            {/* Register Button */}
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex w-full items-center justify-center rounded-lg bg-orange-500 py-3 font-semibold text-white shadow-sm transition hover:bg-orange-600 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {loading ? (
+                <>
+                  <span className="mr-2 h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white"></span>
+                  Creating Account...
+                </>
+              ) : (
+                "Create Account"
+              )}
+            </button>
+
+          </form>
+
+          {/* Login Link */}
+          <div className="mt-6 border-t border-gray-100 pt-5 text-center">
+
+            <p className="text-sm text-gray-600 sm:text-base">
+              Already have an account?{" "}
+              <Link
+                to="/login"
+                className="font-bold text-orange-500 transition hover:text-orange-600"
+              >
+                Login
+              </Link>
+            </p>
+
           </div>
 
-          <div>
-            <label className="mb-2 block font-medium">
-              Email Address
-            </label>
-
-            <input
-              type="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="Enter your email"
-              required
-              className="w-full rounded-lg border px-4 py-3 outline-none focus:ring-2 focus:ring-orange-500"
-            />
-          </div>
-
-          <div>
-            <label className="mb-2 block font-medium">
-              Password
-            </label>
-
-            <input
-              type="password"
-              name="password"
-              value={formData.password}
-              onChange={handleChange}
-              placeholder="Minimum 8 characters"
-              minLength={8}
-              required
-              className="w-full rounded-lg border px-4 py-3 outline-none focus:ring-2 focus:ring-orange-500"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-lg bg-orange-500 py-3 font-semibold text-white hover:bg-orange-600 disabled:opacity-50"
-          >
-            {loading ? "Creating Account..." : "Register"}
-          </button>
-
-        </form>
-
-        <p className="mt-6 text-center text-gray-600">
-          Already have an account?{" "}
-          <Link to="/login" className="font-semibold text-orange-500">
-            Login
-          </Link>
-        </p>
-
+        </div>
       </div>
     </div>
   );

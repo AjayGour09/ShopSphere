@@ -16,7 +16,7 @@ function MyOrders() {
       } catch (error) {
         setError(
           error.response?.data?.message ||
-          "Unable to load your orders."
+            "Unable to load your orders."
         );
       } finally {
         setLoading(false);
@@ -28,8 +28,8 @@ function MyOrders() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <p className="font-semibold text-orange-500">
+      <div className="flex min-h-[60vh] items-center justify-center px-4">
+        <p className="text-center font-semibold text-orange-500">
           Loading your orders...
         </p>
       </div>
@@ -38,12 +38,12 @@ function MyOrders() {
 
   if (error) {
     return (
-      <div className="px-4 py-20 text-center">
-        <p className="text-red-500">{error}</p>
+      <div className="px-4 py-16 text-center sm:py-20">
+        <p className="text-sm text-red-500 sm:text-base">{error}</p>
 
         <button
           onClick={() => window.location.reload()}
-          className="mt-5 rounded-lg bg-orange-500 px-5 py-2 text-white"
+          className="mt-5 rounded-lg bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-600 sm:text-base"
         >
           Try Again
         </button>
@@ -52,34 +52,38 @@ function MyOrders() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 px-4 py-12">
+    <div className="min-h-screen bg-gray-50 px-3 py-8 sm:px-5 sm:py-10 lg:px-8 lg:py-12">
       <div className="mx-auto max-w-5xl">
 
         {/* Page Heading */}
-        <h1 className="mb-2 text-3xl font-extrabold text-gray-900">
-          My Orders
-        </h1>
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-2xl font-extrabold text-gray-900 sm:text-3xl">
+            My Orders
+          </h1>
 
-        <p className="mb-8 text-gray-500">
-          Check your ShopSphere order history.
-        </p>
+          <p className="mt-2 text-sm text-gray-500 sm:text-base">
+            Check your ShopSphere order history.
+          </p>
+        </div>
 
         {/* Empty Orders */}
         {orders.length === 0 ? (
-          <div className="rounded-2xl bg-white px-6 py-16 text-center shadow-sm">
-            <div className="mb-4 text-5xl">🛍️</div>
+          <div className="rounded-2xl bg-white px-4 py-12 text-center shadow-sm sm:px-6 sm:py-16">
+            <div className="mb-4 text-4xl sm:text-5xl">
+              🛍️
+            </div>
 
-            <h2 className="text-2xl font-bold text-gray-800">
+            <h2 className="text-xl font-bold text-gray-800 sm:text-2xl">
               No Orders Yet
             </h2>
 
-            <p className="mt-2 text-gray-500">
+            <p className="mt-2 text-sm text-gray-500 sm:text-base">
               You haven't placed any orders yet.
             </p>
 
             <Link
               to="/products"
-              className="mt-6 inline-block rounded-lg bg-orange-500 px-6 py-3 font-semibold text-white hover:bg-orange-600"
+              className="mt-6 inline-block rounded-lg bg-orange-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-600 sm:px-6 sm:text-base"
             >
               Start Shopping
             </Link>
@@ -87,34 +91,34 @@ function MyOrders() {
         ) : (
 
           /* Orders List */
-          <div className="space-y-6">
+          <div className="space-y-5 sm:space-y-6">
             {orders.map((order) => (
 
               <div
                 key={order._id}
-                className="rounded-2xl bg-white p-6 shadow-sm"
+                className="rounded-xl bg-white p-4 shadow-sm transition hover:shadow-md sm:rounded-2xl sm:p-6"
               >
 
                 {/* Order Header */}
-                <div className="flex flex-wrap items-start justify-between gap-4 border-b pb-4">
+                <div className="flex flex-col gap-3 border-b pb-4 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
 
-                  <div>
-                    <p className="text-sm text-gray-500">
+                  <div className="min-w-0">
+                    <p className="text-xs text-gray-500 sm:text-sm">
                       Order ID
                     </p>
 
-                    <p className="mt-1 break-all font-semibold text-gray-800">
+                    <p className="mt-1 break-all text-sm font-semibold text-gray-800 sm:text-base">
                       {order._id}
                     </p>
 
-                    <p className="mt-2 text-sm text-gray-500">
+                    <p className="mt-2 text-xs text-gray-500 sm:text-sm">
                       Ordered on:{" "}
                       {new Date(order.createdAt).toLocaleString("en-IN")}
                     </p>
                   </div>
 
                   <span
-                    className={`rounded-full px-4 py-2 text-sm font-semibold ${
+                    className={`w-fit rounded-full px-3 py-1.5 text-xs font-semibold sm:px-4 sm:py-2 sm:text-sm ${
                       order.orderStatus === "Processing"
                         ? "bg-yellow-100 text-yellow-700"
                         : order.orderStatus === "Shipped"
@@ -130,44 +134,47 @@ function MyOrders() {
                 </div>
 
                 {/* Products */}
-                <div className="space-y-4 py-5">
+                <div className="space-y-4 py-4 sm:py-5">
 
                   {order.orderItems.map((item, index) => (
 
                     <div
                       key={`${item.productId}-${index}`}
-                      className="flex items-center gap-4"
+                      className="flex items-start gap-3 sm:items-center sm:gap-4"
                     >
 
+                      {/* Product Image */}
                       {item.image ? (
                         <img
                           src={item.image}
                           alt={item.name}
-                          className="h-16 w-16 rounded-lg object-cover"
+                          className="h-16 w-16 shrink-0 rounded-lg object-cover sm:h-20 sm:w-20"
                         />
                       ) : (
-                        <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-gray-100 text-xs text-gray-400">
+                        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-[10px] text-gray-400 sm:h-20 sm:w-20 sm:text-xs">
                           No Image
                         </div>
                       )}
 
-                      <div className="flex-1">
-                        <h3 className="font-semibold text-gray-800">
+                      {/* Product Details */}
+                      <div className="min-w-0 flex-1">
+                        <h3 className="break-words text-sm font-semibold text-gray-800 sm:text-base">
                           {item.name}
                         </h3>
 
-                        <p className="mt-1 text-sm text-gray-500">
+                        <p className="mt-1 text-xs text-gray-500 sm:text-sm">
                           Quantity: {item.quantity}
                         </p>
 
                         {item.size && (
-                          <p className="text-sm text-gray-500">
+                          <p className="text-xs text-gray-500 sm:text-sm">
                             Size: {item.size}
                           </p>
                         )}
                       </div>
 
-                      <p className="font-semibold text-gray-800">
+                      {/* Product Price */}
+                      <p className="shrink-0 text-sm font-semibold text-gray-800 sm:text-base">
                         ₹{item.price * item.quantity}
                       </p>
 
@@ -178,24 +185,24 @@ function MyOrders() {
                 </div>
 
                 {/* Payment and Total */}
-                <div className="flex flex-wrap justify-between gap-4 border-t pt-4">
+                <div className="flex flex-col gap-4 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
 
                   <div>
-                    <p className="text-sm text-gray-500">
+                    <p className="text-xs text-gray-500 sm:text-sm">
                       Payment
                     </p>
 
-                    <p className="mt-1 font-medium text-gray-800">
+                    <p className="mt-1 text-sm font-medium text-gray-800 sm:text-base">
                       {order.paymentMethod} - {order.paymentStatus}
                     </p>
                   </div>
 
-                  <div className="text-right">
-                    <p className="text-sm text-gray-500">
+                  <div className="sm:text-right">
+                    <p className="text-xs text-gray-500 sm:text-sm">
                       Total Amount
                     </p>
 
-                    <p className="mt-1 text-xl font-bold text-orange-500">
+                    <p className="mt-1 text-xl font-bold text-orange-500 sm:text-2xl">
                       ₹{order.totalAmount}
                     </p>
                   </div>
@@ -203,18 +210,18 @@ function MyOrders() {
                 </div>
 
                 {/* Delivery Address */}
-                <div className="mt-4 rounded-lg bg-gray-50 p-4">
+                <div className="mt-4 rounded-lg bg-gray-50 p-3 sm:p-4">
 
-                  <p className="font-semibold text-gray-800">
+                  <p className="text-sm font-semibold text-gray-800 sm:text-base">
                     Delivery Address
                   </p>
 
-                  <p className="mt-1 text-sm text-gray-600">
+                  <p className="mt-1 break-words text-xs text-gray-600 sm:text-sm">
                     {order.shippingAddress.name},{" "}
                     {order.shippingAddress.phone}
                   </p>
 
-                  <p className="text-sm text-gray-600">
+                  <p className="break-words text-xs text-gray-600 sm:text-sm">
                     {order.shippingAddress.address},{" "}
                     {order.shippingAddress.city} -{" "}
                     {order.shippingAddress.pincode}
@@ -223,10 +230,10 @@ function MyOrders() {
                 </div>
 
                 {/* View Details Button */}
-                <div className="mt-5">
+                <div className="mt-4 sm:mt-5">
                   <Link
                     to={`/order/${order._id}`}
-                    className="inline-block rounded-lg border border-orange-500 px-5 py-2 font-semibold text-orange-500 transition hover:bg-orange-500 hover:text-white"
+                    className="inline-block w-full rounded-lg border border-orange-500 px-4 py-2.5 text-center text-sm font-semibold text-orange-500 transition hover:bg-orange-500 hover:text-white sm:w-auto sm:px-5"
                   >
                     View Details →
                   </Link>
